@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deep Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+
+<body>
+  <div class="page-shell"></div>
+  <main class="app">
+    <section class="sidebar">
+      <section class="header">
+        <div>
+          <p class="eyebrow">MY Agent Console</p>
+        </div>
+
+        <div class="toolbar-panel">
+          <div class="session-toolbar">
+            <span class="session-label">会话 ID</span>
+            <input id="threadId" type="text" autocomplete="off" />
+            <button id="newSession" type="button" class="secondary-btn">新建会话</button>
+          </div>
+
+          <div class="toggles">
+            <label class="toolbar">
+              <input id="finalOnly" type="checkbox" />
+              <span>只看最终答案</span>
+            </label>
+            <label class="toolbar">
+              <input id="collapseAll" type="checkbox" />
+              <span>折叠过程块</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <form id="composer" class="composer">
+        <textarea id="query" placeholder="输入你的问题、任务或要 review 的内容..." required></textarea>
+        <div class="actions">
+          <span id="hint" class="hint">按 Ctrl/Cmd + Enter 发送</span>
+          <button id="send" type="submit">发送</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="output-panel">
+      <div class="output-header">
+        <p class="output-eyebrow">Live Output</p>
+        <h2 class="output-title">Agent 输出窗口</h2>
+      </div>
+      <section id="messages" class="messages"></section>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+
+</html>
