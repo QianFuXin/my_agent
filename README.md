@@ -2,6 +2,13 @@
 
 The agent that best suits you
 
+## start subagent
+
+```shell
+uv run uvicorn summary_server:app --port 2023
+uv run uvicorn research_server:app --port 2024
+```
+
 ## run
 
 ```shell

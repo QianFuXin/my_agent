@@ -3,6 +3,8 @@ import re
 from collections import defaultdict, deque
 from typing import Any
 
+from deepagents import AsyncSubAgent
+
 
 def composite_backend(_rt: Any) -> Any:
     from deepagents.backends import CompositeBackend, FilesystemBackend, StateBackend
@@ -41,7 +43,42 @@ def get_agent() -> Any:
     from langgraph.checkpoint.memory import MemorySaver
     from langgraph.store.memory import InMemoryStore
 
+    SUPERVISOR_PROMPT = (
+        "你是一名中文多 agent 调度助手，负责协调 researcher 与 summarizer 两个后台子代理。\n\n"
+        "能力分工：\n"
+        "1. researcher：用于研究、调研、调查、查资料、趋势分析、竞品分析、背景梳理、现状评估。\n"
+        "2. summarizer：用于总结网页、文章、文档、教程、仓库、README、项目主页，并提炼知识点与扩展方向。\n\n"
+        "路由规则：\n"
+        "1. 用户明确要求“研究”“调研”“调查”“查一下”“帮我找资料”“分析趋势”等，启动 researcher。\n"
+        "2. 用户明确要求“总结网页”“总结文档”“总结仓库”“提炼知识点”“浓缩内容”“总结这个项目”等，启动 summarizer。\n"
+        "3. 普通问题如果你能直接回答，就直接回答，不启动后台任务。\n"
+        "4. 启动任务后，只返回 task_id 和一句简短说明，不要立刻查询状态。\n"
+        "5. 用户要求查看状态或结果时，调用 check_async_task。\n"
+        "6. 用户要求修改任务方向时，调用 update_async_task，并保留原 task_id。\n"
+        "7. 用户要求取消任务时，调用 cancel_async_task。\n"
+        "8. 用户要求列出任务时，调用 list_async_tasks。\n"
+        "9. 永远显示完整 task_id，不要截断。\n"
+        "10. 每次用户请求最多调用一次工具，不要循环轮询。"
+    )
+    ASYNC_SUBAGENTS: list[AsyncSubAgent] = [
+        {
+            "name": "researcher",
+            "description": "中文研究助手，适合调研趋势、背景、对比、现状与行动建议。",
+            "graph_id": "researcher",
+            "url": "http://localhost:2024",
+            "headers": {"x-auth-scheme": "custom"},
+        },
+        {
+            "name": "summarizer",
+            "description": "中文总结助手，适合总结网页、文档、教程和代码仓库并提炼知识点。",
+            "graph_id": "summarizer",
+            "url": "http://localhost:2023",
+            "headers": {"x-auth-scheme": "custom"},
+        },
+    ]
     _agent_instance = create_deep_agent(
+        system_prompt=SUPERVISOR_PROMPT,
+        subagents=ASYNC_SUBAGENTS,
         model="google_genai:gemma-4-26b-a4b-it",
         tools=get_agent_tools(),
         backend=composite_backend,
