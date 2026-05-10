@@ -1350,6 +1350,7 @@ dependencies = [
     { name = "fastapi" },
     { name = "fastmcp" },
     { name = "markdownify" },
+    { name = "pyjwt" },
     { name = "tavily" },
     { name = "uvicorn" },
 ]
@@ -1360,6 +1361,7 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.136.0" },
     { name = "fastmcp", specifier = ">=3.2.4" },
     { name = "markdownify", specifier = ">=1.2.2" },
+    { name = "pyjwt", specifier = ">=2.10.0" },
     { name = "tavily", specifier = ">=1.1.0" },
     { name = "uvicorn", specifier = ">=0.46.0" },
 ]

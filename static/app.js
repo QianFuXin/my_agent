@@ -7,6 +7,9 @@ const finalOnlyToggle = document.getElementById("finalOnly");
 const collapseAllToggle = document.getElementById("collapseAll");
 const threadIdInput = document.getElementById("threadId");
 const newSessionBtn = document.getElementById("newSession");
+const logoutBtn = document.getElementById("logoutBtn");
+
+const TOKEN_KEY = "deep-agent-auth-token";
 
 let socket = null;
 let isBusy = false;
@@ -399,7 +402,8 @@ function ensureSocket() {
   }
 
   const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-  const url = `${protocol}//${window.location.host}/ws/chat`;
+  const token = getAuthToken();
+  const url = `${protocol}//${window.location.host}/ws/chat?token=${encodeURIComponent(token || "")}`;
   socket = new WebSocket(url);
 
   socket.addEventListener("message", (event) => {
@@ -436,8 +440,13 @@ function ensureSocket() {
     }
   });
 
-  socket.addEventListener("close", () => {
+  socket.addEventListener("close", (event) => {
     socket = null;
+    if (event.code === 4001) {
+      window.localStorage.removeItem(TOKEN_KEY);
+      window.location.href = "/login";
+      return;
+    }
     if (isBusy) {
       appendMessage("assistant", "连接中断，请重试。");
       setBusy(false);
@@ -496,6 +505,18 @@ threadIdInput.addEventListener("blur", () => {
   ensureThreadId();
 });
 
+function getAuthToken() {
+  return window.localStorage.getItem(TOKEN_KEY);
+}
+
+function requireAuth() {
+  if (!getAuthToken()) {
+    window.location.href = "/login";
+    return false;
+  }
+  return true;
+}
+
 newSessionBtn.addEventListener("click", () => {
   const nextThreadId = setThreadId(generateThreadId());
   messages.innerHTML = "";
@@ -504,4 +525,10 @@ newSessionBtn.addEventListener("click", () => {
   appendMessage("assistant", `已创建新会话: ${nextThreadId}`);
 });
 
+logoutBtn.addEventListener("click", () => {
+  window.localStorage.removeItem(TOKEN_KEY);
+  window.location.href = "/login";
+});
+
+requireAuth();
 ensureThreadId();

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deep Agent - 登录</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/static/app.css" />
+  <style>
+    .login-shell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 28px;
+    }
+
+    .login-card {
+      width: min(420px, 100%);
+      padding: 40px 36px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      background: var(--panel-strong);
+      box-shadow: var(--shadow);
+    }
+
+    .login-card h1 {
+      margin: 0 0 8px;
+      font-size: 1.6rem;
+      letter-spacing: -0.03em;
+    }
+
+    .login-card .sub {
+      margin: 0 0 28px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .field label {
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .field input {
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font: inherit;
+      font-size: 0.96rem;
+      background: rgba(255, 255, 255, 0.94);
+    }
+
+    .login-card button {
+      width: 100%;
+      margin-top: 8px;
+      padding: 13px;
+      border: 0;
+      border-radius: 12px;
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      box-shadow: 0 12px 24px rgba(29, 107, 87, 0.22);
+      transition: transform 140ms ease, opacity 140ms ease;
+    }
+
+    .login-card button:hover {
+      transform: translateY(-1px);
+    }
+
+    .login-card button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .login-error {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: #b91c1c;
+      font-size: 0.88rem;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-shell"></div>
+  <div class="login-shell">
+    <form id="loginForm" class="login-card" autocomplete="off">
+      <h1>Deep Agent</h1>
+      <p class="sub">请输入账号和密码登录</p>
+
+      <div class="field">
+        <label for="username">账号</label>
+        <input id="username" type="text" placeholder="请输入账号" autocomplete="username" />
+      </div>
+
+      <div class="field">
+        <label for="password">密码</label>
+        <input id="password" type="password" placeholder="请输入密码" autocomplete="current-password" />
+      </div>
+
+      <div id="loginError" class="login-error"></div>
+
+      <button id="loginBtn" type="submit">登 录</button>
+    </form>
+  </div>
+
+  <script src="/static/login.js"></script>
+</body>
+
+</html>
