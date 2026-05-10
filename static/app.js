@@ -13,8 +13,61 @@ let isBusy = false;
 let activeBlocks = new Map();
 let activeGroup = null;
 let finalBlockId = "";
+let userScrolledUp = false;
 
 const THREAD_ID_STORAGE_KEY = "deep-agent-thread-id";
+const SCROLL_BOTTOM_THRESHOLD = 80;
+
+function isNearBottom() {
+  return messages.scrollHeight - messages.scrollTop - messages.clientHeight < SCROLL_BOTTOM_THRESHOLD;
+}
+
+function scrollToBottom() {
+  userScrolledUp = false;
+  messages.scrollTop = messages.scrollHeight;
+}
+
+messages.addEventListener("scroll", () => {
+  if (!isBusy) return;
+  userScrolledUp = !isNearBottom();
+}, { passive: true });
+
+function withScrollPreserved(fn) {
+  const shouldFollow = !userScrolledUp && isNearBottom();
+
+  if (shouldFollow) {
+    fn();
+    scrollToBottom();
+    return;
+  }
+
+  // Pin a visible anchor element
+  const containerTop = messages.getBoundingClientRect().top;
+  let anchor = null;
+  for (const child of messages.children) {
+    const rect = child.getBoundingClientRect();
+    if (rect.bottom > containerTop && rect.top < window.innerHeight) {
+      anchor = { el: child, top: rect.top };
+      break;
+    }
+  }
+
+  fn();
+
+  if (anchor) {
+    const delta = anchor.el.getBoundingClientRect().top - anchor.top;
+    if (Math.abs(delta) > 0.5) {
+      messages.scrollTop += delta;
+    }
+    // Double-check after layout settles
+    requestAnimationFrame(() => {
+      const delta2 = anchor.el.getBoundingClientRect().top - anchor.top;
+      if (Math.abs(delta2) > 0.5) {
+        messages.scrollTop += delta2;
+      }
+    });
+  }
+}
 
 marked.setOptions({
   breaks: true,
@@ -74,7 +127,7 @@ function appendMessage(role, text) {
   bubble.appendChild(meta);
   bubble.appendChild(content);
   messages.appendChild(bubble);
-  messages.scrollTop = messages.scrollHeight;
+  scrollToBottom();
   return content;
 }
 
@@ -90,7 +143,7 @@ function createAssistantStream() {
   bubble.appendChild(meta);
   bubble.appendChild(wrap);
   messages.appendChild(bubble);
-  messages.scrollTop = messages.scrollHeight;
+  scrollToBottom();
   activeGroup = wrap;
 }
 
@@ -209,7 +262,8 @@ function createStreamBlock(data) {
   details.dataset.source = data.source || "";
   details.dataset.label = data.label || "";
   details.dataset.isFinal = String(Boolean(data.is_final));
-  details.open = !Boolean(data.collapsed);
+  const shouldOpen = !Boolean(data.collapsed);
+  details.open = false;
 
   const summary = document.createElement("summary");
   const left = document.createElement("div");
@@ -270,7 +324,6 @@ function createStreamBlock(data) {
   }
   details.appendChild(content);
 
-  activeGroup.appendChild(details);
   activeBlocks.set(blockId, {
     el: content,
     kind: data.kind || "event",
@@ -281,8 +334,11 @@ function createStreamBlock(data) {
     finalBlockId = blockId;
   }
 
-  applyBlockFilters();
-  messages.scrollTop = messages.scrollHeight;
+  withScrollPreserved(() => {
+    activeGroup.appendChild(details);
+    if (shouldOpen) details.open = true;
+    applyBlockFilters();
+  });
 }
 
 function appendAssistantChunk(blockId, text) {
@@ -292,8 +348,7 @@ function appendAssistantChunk(blockId, text) {
   }
 
   blockState.raw += String(text || "");
-  renderBlockContent(blockState);
-  messages.scrollTop = messages.scrollHeight;
+  withScrollPreserved(() => renderBlockContent(blockState));
 }
 
 function endAssistantBlock(blockId) {
