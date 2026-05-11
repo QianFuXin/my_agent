@@ -6,7 +6,13 @@ from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel
 
 from app.agent_runtime import normalize_thread_id, stream_agent_updates
-from app.auth import create_token, require_auth, require_auth_ws, verify_password
+from app.auth import (
+    DEFAULT_USERNAME,
+    create_token,
+    require_auth,
+    require_auth_ws,
+    verify_password,
+)
 from app.web import OUTPUT_DIR, load_html_page, load_login_page
 
 router = APIRouter()
@@ -40,7 +46,7 @@ async def login_page() -> str:
 
 @router.post("/api/login")
 async def api_login(body: LoginRequest) -> dict[str, str]:
-    if body.username != "admin" or not verify_password(body.password):
+    if body.username != DEFAULT_USERNAME or not verify_password(body.password):
         raise HTTPException(status_code=401, detail="账号或密码错误")
     token = create_token(body.username)
     return {"token": token, "username": body.username}
@@ -52,7 +58,9 @@ async def home() -> str:
 
 
 @router.get("/files/{file_path:path}")
-async def download_output_file(file_path: str, _username: str = Depends(require_auth)) -> FileResponse:
+async def download_output_file(
+    file_path: str, _username: str = Depends(require_auth)
+) -> FileResponse:
     file_on_disk = resolve_output_file(file_path)
     return FileResponse(path=file_on_disk, filename=file_on_disk.name)
 
